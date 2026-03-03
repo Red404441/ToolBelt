@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toolbelt</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #050508;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.85) 100%);
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  .scene {
+    position: relative;
+    width: 640px;
+    height: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+
+  .orbit-ring { position: absolute; border-radius: 50%; pointer-events: none; }
+  .orbit-ring.r1 { width: 360px; height: 360px; border: 1px solid rgba(200,255,0,0.14); }
+  .orbit-ring.r2 { width: 560px; height: 560px; border: 1px solid rgba(0,245,255,0.12); }
+
+  .orbit-track { position: absolute; width: 100%; height: 100%; }
+  #track-inner { animation: spin 20s linear infinite; }
+  #track-outer { animation: spin 34s linear infinite reverse; }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .node {
+    position: absolute;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: filter 0.2s;
+  }
+
+  #track-inner .node { animation: counter 20s linear infinite; }
+  #track-outer .node { animation: counter-rev 34s linear infinite; }
+  @keyframes counter     { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+  @keyframes counter-rev { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .node.inner {
+    background: radial-gradient(circle at 38% 35%, rgba(200,255,0,0.22), rgba(5,5,10,0.96));
+    border: 1.5px solid rgba(200,255,0,0.55);
+    box-shadow: 0 0 14px rgba(200,255,0,0.3), inset 0 0 10px rgba(200,255,0,0.08);
+  }
+  .node.outer {
+    background: radial-gradient(circle at 38% 35%, rgba(0,245,255,0.2), rgba(5,5,10,0.96));
+    border: 1.5px solid rgba(0,245,255,0.5);
+    box-shadow: 0 0 14px rgba(0,245,255,0.25), inset 0 0 10px rgba(0,245,255,0.07);
+  }
+  .node.inner:hover { filter: brightness(1.5) drop-shadow(0 0 10px rgba(200,255,0,0.9)); }
+  .node.outer:hover { filter: brightness(1.5) drop-shadow(0 0 10px rgba(0,245,255,0.9)); }
+
+  .hub {
+    position: absolute;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, rgba(200,255,0,0.2), rgba(5,5,10,0.98) 70%);
+    border: 2px solid rgba(200,255,0,0.75);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px;
+    z-index: 20;
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 8px rgba(200,255,0,0.06), 0 0 32px rgba(200,255,0,0.55), 0 0 70px rgba(200,255,0,0.18), inset 0 0 22px rgba(200,255,0,0.1); }
+    50%      { box-shadow: 0 0 0 14px rgba(200,255,0,0.03), 0 0 48px rgba(200,255,0,0.75), 0 0 100px rgba(200,255,0,0.28), inset 0 0 30px rgba(200,255,0,0.15); }
+  }
+
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0;
+    transform: translate(-50%, -150%) scale(0.9);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .tooltip.visible { opacity: 1; transform: translate(-50%, -150%) scale(1); }
+  .tooltip-inner {
+    background: rgba(10,10,14,0.92);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.85);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="orbit-ring r1"></div>
+  <div class="orbit-ring r2"></div>
+  <div class="orbit-track" id="track-inner"></div>
+  <div class="orbit-track" id="track-outer"></div>
+  <div class="hub">📓</div>
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tooltip-inner" id="tooltip-text"></div>
+</div>
+
+<script>
+  const tools = [
+    { emoji:'🔀', name:"What's the Difference?", url:'https://red404441.github.io/What-s-the-difference-/', orbit:'inner', angle:90  },
+    { emoji:'🔐', name:'Cipher',                 url:'https://red404441.github.io/Cipher/',             orbit:'inner', angle:270 },
+    { emoji:'🎮', name:'Game Gallery',            url:'https://red404441.github.io/Game-Gallery/',       orbit:'outer', angle:90  },
+    { emoji:'🔤', name:'ASCII Generator',         url:'https://red404441.github.io/ASCII-Generator/',    orbit:'outer', angle:210 },
+    { emoji:'📝', name:'NotePad',                 url:'https://red404441.github.io/NotePad/',            orbit:'outer', angle:330 },
+  ];
+
+  const INNER_R = 180, OUTER_R = 280, NODE_SIZE = 54;
+  const innerTrack = document.getElementById('track-inner');
+  const outerTrack = document.getElementById('track-outer');
+  const tooltip    = document.getElementById('tooltip');
+  const tooltipTxt = document.getElementById('tooltip-text');
+
+  tools.forEach(t => {
+    const track  = t.orbit === 'inner' ? innerTrack : outerTrack;
+    const radius = t.orbit === 'inner' ? INNER_R : OUTER_R;
+    const rad = (t.angle * Math.PI) / 180;
+    const x = Math.cos(rad) * radius;
+    const y = Math.sin(rad) * radius;
+
+    const node = document.createElement('a');
+    node.className = `node ${t.orbit}`;
+    node.href = t.url;
+    node.target = '_blank';
+    node.rel = 'noopener';
+    node.textContent = t.emoji;
+    node.style.left = `calc(50% + ${x}px - ${NODE_SIZE/2}px)`;
+    node.style.top  = `calc(50% + ${y}px - ${NODE_SIZE/2}px)`;
+
+    node.addEventListener('mouseenter', () => { tooltipTxt.textContent = t.name; tooltip.classList.add('visible'); });
+    node.addEventListener('mousemove',  e  => { tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; });
+    node.addEventListener('mouseleave', () => { tooltip.classList.remove('visible'); });
+
+    track.appendChild(node);
+  });
+</script>
+</body>
+</html>
