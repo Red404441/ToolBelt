@@ -4,92 +4,139 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Toolbelt</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+  :root {
+    --bg: #09090b;
+    --fg: #fafafa;
+    --accent: #e8ff47;
+    --accent-dim: rgba(232,255,71,0.1);
+    --accent-glow: rgba(232,255,71,0.3);
+    --ring: rgba(250,250,250,0.07);
+    --node-bg: rgba(14,14,17,0.95);
+    --node-border: rgba(250,250,250,0.1);
+  }
+
   body {
-    background: #050508;
+    background: var(--bg);
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-family: 'Syne', sans-serif;
     overflow: hidden;
-    cursor: default;
-  }
-
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.85) 100%);
-    pointer-events: none;
-    z-index: 99;
   }
 
   .scene {
     position: relative;
-    width: 640px;
-    height: 640px;
+    width: 600px;
+    height: 600px;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 5;
   }
 
-  .orbit-ring { position: absolute; border-radius: 50%; pointer-events: none; }
-  .orbit-ring.r1 { width: 360px; height: 360px; border: 1px solid rgba(200,255,0,0.14); }
-  .orbit-ring.r2 { width: 560px; height: 560px; border: 1px solid rgba(0,245,255,0.12); }
+  /* Single clean orbit ring */
+  .orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    width: 440px;
+    height: 440px;
+    border: 1px solid var(--ring);
+  }
 
-  .orbit-track { position: absolute; width: 100%; height: 100%; }
-  #track-inner { animation: spin 20s linear infinite; }
-  #track-outer { animation: spin 34s linear infinite reverse; }
+  .orbit-ring::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1px dashed rgba(232,255,71,0.07);
+    animation: ring-spin 60s linear infinite;
+  }
 
-  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes ring-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .orbit-track {
+    position: absolute;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    animation: spin 28s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
 
   .node {
     position: absolute;
-    width: 54px; height: 54px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     text-decoration: none;
-    transition: filter 0.2s;
+    background: var(--node-bg);
+    border: 1px solid var(--node-border);
+    backdrop-filter: blur(12px);
+    transition: border-color 0.25s, box-shadow 0.25s;
+    animation: counter 28s linear infinite;
   }
 
-  #track-inner .node { animation: counter 20s linear infinite; }
-  #track-outer .node { animation: counter-rev 34s linear infinite; }
-  @keyframes counter     { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
-  @keyframes counter-rev { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes counter {
+    to { transform: rotate(-360deg); }
+  }
 
-  .node.inner {
-    background: radial-gradient(circle at 38% 35%, rgba(200,255,0,0.22), rgba(5,5,10,0.96));
-    border: 1.5px solid rgba(200,255,0,0.55);
-    box-shadow: 0 0 14px rgba(200,255,0,0.3), inset 0 0 10px rgba(200,255,0,0.08);
+  .node-icon {
+    font-size: 22px;
+    display: block;
+    transition: transform 0.2s;
   }
-  .node.outer {
-    background: radial-gradient(circle at 38% 35%, rgba(0,245,255,0.2), rgba(5,5,10,0.96));
-    border: 1.5px solid rgba(0,245,255,0.5);
-    box-shadow: 0 0 14px rgba(0,245,255,0.25), inset 0 0 10px rgba(0,245,255,0.07);
+
+  .node:hover {
+    border-color: rgba(250,250,250,0.35);
+    box-shadow: 0 0 0 1px rgba(250,250,250,0.06), 0 8px 32px rgba(0,0,0,0.6);
   }
-  .node.inner:hover { filter: brightness(1.5) drop-shadow(0 0 10px rgba(200,255,0,0.9)); }
-  .node.outer:hover { filter: brightness(1.5) drop-shadow(0 0 10px rgba(0,245,255,0.9)); }
+
+  .node:hover .node-icon { transform: scale(1.15); }
 
   .hub {
     position: absolute;
-    width: 90px; height: 90px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 38% 35%, rgba(200,255,0,0.2), rgba(5,5,10,0.98) 70%);
-    border: 2px solid rgba(200,255,0,0.75);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 34px;
+    width: 78px;
+    height: 78px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(232,255,71,0.12) 0%, rgba(9,9,11,0.98) 60%);
+    border: 1px solid rgba(232,255,71,0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     z-index: 20;
-    animation: pulse 3s ease-in-out infinite;
+    animation: hub-pulse 4s ease-in-out infinite;
   }
 
-  @keyframes pulse {
-    0%,100% { box-shadow: 0 0 0 8px rgba(200,255,0,0.06), 0 0 32px rgba(200,255,0,0.55), 0 0 70px rgba(200,255,0,0.18), inset 0 0 22px rgba(200,255,0,0.1); }
-    50%      { box-shadow: 0 0 0 14px rgba(200,255,0,0.03), 0 0 48px rgba(200,255,0,0.75), 0 0 100px rgba(200,255,0,0.28), inset 0 0 30px rgba(200,255,0,0.15); }
+  .hub-icon { font-size: 28px; }
+
+  .hub-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(232,255,71,0.4);
+  }
+
+  @keyframes hub-pulse {
+    0%, 100% { box-shadow: 0 0 0 0px var(--accent-dim), 0 0 20px var(--accent-glow); }
+    50%       { box-shadow: 0 0 0 8px var(--accent-dim), 0 0 36px var(--accent-glow); }
   }
 
   .tooltip {
@@ -97,19 +144,26 @@
     pointer-events: none;
     z-index: 200;
     opacity: 0;
-    transform: translate(-50%, -150%) scale(0.9);
+    transform: translate(-50%, calc(-100% - 14px)) scale(0.95);
     transition: opacity 0.15s, transform 0.15s;
   }
-  .tooltip.visible { opacity: 1; transform: translate(-50%, -150%) scale(1); }
+
+  .tooltip.visible {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 14px)) scale(1);
+  }
+
   .tooltip-inner {
-    background: rgba(10,10,14,0.92);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 20px;
-    padding: 5px 14px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: rgba(255,255,255,0.85);
+    background: rgba(20,20,22,0.9);
+    border: 1px solid rgba(250,250,250,0.1);
+    backdrop-filter: blur(16px);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    color: rgba(250,250,250,0.65);
     white-space: nowrap;
   }
 </style>
@@ -117,11 +171,12 @@
 <body>
 
 <div class="scene">
-  <div class="orbit-ring r1"></div>
-  <div class="orbit-ring r2"></div>
-  <div class="orbit-track" id="track-inner"></div>
-  <div class="orbit-track" id="track-outer"></div>
-  <div class="hub">📓</div>
+  <div class="orbit-ring"></div>
+  <div class="orbit-track" id="track"></div>
+  <div class="hub">
+    <span class="hub-icon">📓</span>
+    <span class="hub-label">toolbelt</span>
+  </div>
 </div>
 
 <div class="tooltip" id="tooltip">
@@ -130,38 +185,40 @@
 
 <script>
   const tools = [
-    { emoji:'🔀', name:"What's the Difference?", url:'https://red404441.github.io/What-s-the-difference-/', orbit:'inner', angle:90  },
-    { emoji:'🔐', name:'Cipher',                 url:'https://red404441.github.io/Cipher/',             orbit:'inner', angle:270 },
-    { emoji:'🎮', name:'Game Gallery',            url:'https://red404441.github.io/Game-Gallery/',       orbit:'outer', angle:90  },
-    { emoji:'🔤', name:'ASCII Generator',         url:'https://red404441.github.io/ASCII-Generator/',    orbit:'outer', angle:210 },
-    { emoji:'📝', name:'NotePad',                 url:'https://red404441.github.io/NotePad/',            orbit:'outer', angle:330 },
+    { emoji: '🔀', name: "What's the Difference?", url: 'https://red404441.github.io/What-s-the-difference-/' },
+    { emoji: '🔐', name: 'Cipher',                  url: 'https://red404441.github.io/Cipher/' },
+    { emoji: '🎮', name: 'Game Gallery',             url: 'https://red404441.github.io/Game-Gallery/' },
+    { emoji: '🔤', name: 'ASCII Generator',          url: 'https://red404441.github.io/ASCII-Generator/' },
+    { emoji: '📝', name: 'NotePad',                  url: 'https://red404441.github.io/NotePad/' },
   ];
 
-  const INNER_R = 180, OUTER_R = 280, NODE_SIZE = 54;
-  const innerTrack = document.getElementById('track-inner');
-  const outerTrack = document.getElementById('track-outer');
-  const tooltip    = document.getElementById('tooltip');
-  const tooltipTxt = document.getElementById('tooltip-text');
+  const RADIUS = 220, SIZE = 52;
+  const track = document.getElementById('track');
+  const tooltip = document.getElementById('tooltip');
+  const ttText = document.getElementById('tooltip-text');
 
-  tools.forEach(t => {
-    const track  = t.orbit === 'inner' ? innerTrack : outerTrack;
-    const radius = t.orbit === 'inner' ? INNER_R : OUTER_R;
-    const rad = (t.angle * Math.PI) / 180;
-    const x = Math.cos(rad) * radius;
-    const y = Math.sin(rad) * radius;
+  tools.forEach((t, i) => {
+    const angle = (i / tools.length) * 2 * Math.PI - Math.PI / 2;
+    const x = Math.cos(angle) * RADIUS;
+    const y = Math.sin(angle) * RADIUS;
 
     const node = document.createElement('a');
-    node.className = `node ${t.orbit}`;
+    node.className = 'node';
     node.href = t.url;
     node.target = '_blank';
     node.rel = 'noopener';
-    node.textContent = t.emoji;
-    node.style.left = `calc(50% + ${x}px - ${NODE_SIZE/2}px)`;
-    node.style.top  = `calc(50% + ${y}px - ${NODE_SIZE/2}px)`;
 
-    node.addEventListener('mouseenter', () => { tooltipTxt.textContent = t.name; tooltip.classList.add('visible'); });
-    node.addEventListener('mousemove',  e  => { tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; });
-    node.addEventListener('mouseleave', () => { tooltip.classList.remove('visible'); });
+    const icon = document.createElement('span');
+    icon.className = 'node-icon';
+    icon.textContent = t.emoji;
+    node.appendChild(icon);
+
+    node.style.left = `calc(50% + ${x}px - ${SIZE / 2}px)`;
+    node.style.top  = `calc(50% + ${y}px - ${SIZE / 2}px)`;
+
+    node.addEventListener('mouseenter', () => { ttText.textContent = t.name; tooltip.classList.add('visible'); });
+    node.addEventListener('mousemove', e => { tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; });
+    node.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
 
     track.appendChild(node);
   });
