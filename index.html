@@ -4,19 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Toolbelt</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #09090b;
-    --fg: #fafafa;
-    --accent: #e8ff47;
-    --accent-dim: rgba(232,255,71,0.1);
-    --accent-glow: rgba(232,255,71,0.3);
-    --ring: rgba(250,250,250,0.07);
-    --node-bg: rgba(14,14,17,0.95);
-    --node-border: rgba(250,250,250,0.1);
+    --bg: #f5f3ef;
+    --bg2: #edeae4;
+    --ink: #1a1916;
+    --ink-muted: rgba(26,25,22,0.3);
+    --accent: #d4522a;
+    --accent-dim: rgba(212,82,42,0.08);
+    --accent-glow: rgba(212,82,42,0.2);
+    --ring: rgba(26,25,22,0.08);
+    --node-bg: #faf9f6;
+    --node-border: rgba(26,25,22,0.1);
+    --node-shadow: rgba(26,25,22,0.06);
   }
 
   body {
@@ -25,59 +28,87 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Syne', sans-serif;
+    font-family: 'Instrument Serif', serif;
     overflow: hidden;
+  }
+
+  /* Soft radial vignette */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 40%, rgba(205,200,190,0.25) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Very subtle grid */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(26,25,22,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,25,22,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
   }
 
   .scene {
     position: relative;
-    width: 600px;
-    height: 600px;
+    width: 580px;
+    height: 580px;
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 5;
   }
 
-  /* Single clean orbit ring */
+  /* Orbit ring */
   .orbit-ring {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
-    width: 440px;
-    height: 440px;
+    width: 420px;
+    height: 420px;
     border: 1px solid var(--ring);
+  }
+
+  .orbit-ring::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1px dashed rgba(212,82,42,0.1);
+    animation: ring-spin 70s linear infinite;
   }
 
   .orbit-ring::after {
     content: '';
     position: absolute;
-    inset: -1px;
+    inset: -12px;
     border-radius: 50%;
-    border: 1px dashed rgba(232,255,71,0.07);
-    animation: ring-spin 60s linear infinite;
+    border: 1px solid rgba(26,25,22,0.04);
   }
 
-  @keyframes ring-spin {
-    to { transform: rotate(360deg); }
-  }
+  @keyframes ring-spin { to { transform: rotate(360deg); } }
 
   .orbit-track {
     position: absolute;
-    width: 440px;
-    height: 440px;
-    border-radius: 50%;
-    animation: spin 28s linear infinite;
+    width: 420px;
+    height: 420px;
+    animation: spin 32s linear infinite;
   }
 
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* Nodes */
   .node {
     position: absolute;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -85,14 +116,12 @@
     text-decoration: none;
     background: var(--node-bg);
     border: 1px solid var(--node-border);
-    backdrop-filter: blur(12px);
-    transition: border-color 0.25s, box-shadow 0.25s;
-    animation: counter 28s linear infinite;
+    box-shadow: 0 2px 8px var(--node-shadow), 0 0 0 0 var(--accent-dim);
+    transition: box-shadow 0.3s, border-color 0.3s, transform 0.2s;
+    animation: counter 32s linear infinite;
   }
 
-  @keyframes counter {
-    to { transform: rotate(-360deg); }
-  }
+  @keyframes counter { to { transform: rotate(-360deg); } }
 
   .node-icon {
     font-size: 22px;
@@ -101,70 +130,72 @@
   }
 
   .node:hover {
-    border-color: rgba(250,250,250,0.35);
-    box-shadow: 0 0 0 1px rgba(250,250,250,0.06), 0 8px 32px rgba(0,0,0,0.6);
+    border-color: rgba(212,82,42,0.3);
+    box-shadow: 0 4px 20px rgba(26,25,22,0.1), 0 0 0 4px var(--accent-dim);
   }
 
-  .node:hover .node-icon { transform: scale(1.15); }
+  .node:hover .node-icon { transform: scale(1.12); }
 
+  /* Hub */
   .hub {
     position: absolute;
-    width: 78px;
-    height: 78px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, rgba(232,255,71,0.12) 0%, rgba(9,9,11,0.98) 60%);
-    border: 1px solid rgba(232,255,71,0.28);
+    width: 82px;
+    height: 82px;
+    border-radius: 24px;
+    background: var(--ink);
+    border: 1px solid rgba(26,25,22,0.9);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     z-index: 20;
-    animation: hub-pulse 4s ease-in-out infinite;
+    box-shadow: 0 4px 24px rgba(26,25,22,0.15), 0 1px 3px rgba(26,25,22,0.1);
+    animation: hub-float 5s ease-in-out infinite;
   }
 
   .hub-icon { font-size: 28px; }
 
   .hub-label {
     font-family: 'DM Mono', monospace;
-    font-size: 8px;
+    font-size: 7.5px;
     font-weight: 300;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(232,255,71,0.4);
+    color: rgba(245,243,239,0.4);
   }
 
-  @keyframes hub-pulse {
-    0%, 100% { box-shadow: 0 0 0 0px var(--accent-dim), 0 0 20px var(--accent-glow); }
-    50%       { box-shadow: 0 0 0 8px var(--accent-dim), 0 0 36px var(--accent-glow); }
+  @keyframes hub-float {
+    0%, 100% { transform: translateY(0px); box-shadow: 0 4px 24px rgba(26,25,22,0.15), 0 1px 3px rgba(26,25,22,0.1); }
+    50%       { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(26,25,22,0.18), 0 2px 6px rgba(26,25,22,0.08); }
   }
 
+  /* Tooltip */
   .tooltip {
     position: fixed;
     pointer-events: none;
     z-index: 200;
     opacity: 0;
-    transform: translate(-50%, calc(-100% - 14px)) scale(0.95);
+    transform: translate(-50%, calc(-100% - 12px)) scale(0.94);
     transition: opacity 0.15s, transform 0.15s;
   }
 
   .tooltip.visible {
     opacity: 1;
-    transform: translate(-50%, calc(-100% - 14px)) scale(1);
+    transform: translate(-50%, calc(-100% - 12px)) scale(1);
   }
 
   .tooltip-inner {
-    background: rgba(20,20,22,0.9);
-    border: 1px solid rgba(250,250,250,0.1);
-    backdrop-filter: blur(16px);
+    background: var(--ink);
     border-radius: 8px;
     padding: 5px 12px;
     font-family: 'DM Mono', monospace;
     font-size: 11px;
     font-weight: 300;
-    letter-spacing: 0.05em;
-    color: rgba(250,250,250,0.65);
+    letter-spacing: 0.04em;
+    color: rgba(245,243,239,0.75);
     white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(26,25,22,0.15);
   }
 </style>
 </head>
@@ -192,7 +223,7 @@
     { emoji: '📝', name: 'NotePad',                  url: 'https://red404441.github.io/NotePad/' },
   ];
 
-  const RADIUS = 220, SIZE = 52;
+  const RADIUS = 210, SIZE = 54;
   const track = document.getElementById('track');
   const tooltip = document.getElementById('tooltip');
   const ttText = document.getElementById('tooltip-text');
